@@ -1,0 +1,10 @@
+[Unit]
+Description=Run AI news agent on weekdays at 09:00
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 09:00:00
+Persistent=true
+Unit=ai-news-agent.service
+
+[Install]
+WantedBy=timers.target

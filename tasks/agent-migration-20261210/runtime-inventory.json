@@ -1,0 +1,157 @@
+{
+  "schema": "runtime-inventory.v1",
+  "generated_at": "2026-12-10T09:12:00+00:00",
+  "host": {
+    "hostname_role": "astra-225",
+    "platform": "linux",
+    "arch": "x86_64",
+    "kernel": "Linux 7.0.0-30-generic",
+    "cpu_cores": 24,
+    "mem_total": "29Gi",
+    "uptime_days": 106
+  },
+  "input_verification": {
+    "repo": "https://github.com/guolvlin-cn/astra-225-collab.git",
+    "expected_commit": "f1f704f8657e1326712b22f07a598e132822366f",
+    "head_commit": "f1f704f8657e1326712b22f07a598e132822366f",
+    "head_matches": true,
+    "inventory_path": "/home/guolvlin/share-nfs/astra225/agent-migration-20261210/inventory.json",
+    "inventory_expected_sha256": "0e67889cb26b9d319fcd05463c82dabc65799b15b84e2544cd6e6898d2b55621",
+    "inventory_actual_sha256": "0e67889cb26b9d319fcd05463c82dabc65799b15b84e2544cd6e6898d2b55621",
+    "inventory_sha256_matches": true
+  },
+  "runtimes": {
+    "node": {
+      "present": true,
+      "version": "v26.7.0",
+      "path": "/home/guolvlin/.hermes/node/bin/node",
+      "on_default_PATH": false,
+      "note": "Bundled with Hermes; not on interactive PATH. Must export PATH=/home/guolvlin/.hermes/node/bin:$PATH or use absolute path."
+    },
+    "npm": {
+      "present": true,
+      "version": "11.19.0",
+      "path": "/home/guolvlin/.hermes/node/bin/npm",
+      "works_only_with_node_on_PATH": true,
+      "note": "npm script resolves `node` via PATH; fails with 'node: No such file or directory' unless the node bin dir is prepended."
+    },
+    "npx": {
+      "present": true,
+      "version": "11.19.0",
+      "path": "/home/guolvlin/.hermes/node/bin/npx"
+    },
+    "python": {
+      "system": {
+        "present": true,
+        "version": "3.14.4",
+        "path": "/usr/bin/python3",
+        "pip": false,
+        "note": "No pip module; cannot add packages to system interpreter."
+      },
+      "venv": {
+        "present": true,
+        "path": "/home/guolvlin/.hermes/hermes-agent/venv/bin/python",
+        "version": "3.11",
+        "note": "Hermes-managed venv; do not repurpose for agents without explicit approval."
+      }
+    },
+    "git": {
+      "present": true,
+      "version": "2.53.0",
+      "path": "/usr/bin/git",
+      "github_reachable": true
+    }
+  },
+  "systemd_user": {
+    "available": true,
+    "is_system_running": "running",
+    "linger": "yes",
+    "unit_dir": "/home/guolvlin/.config/systemd/user",
+    "unit_dir_writable": true,
+    "active_services": [
+      "astra-task-worker.service",
+      "hermes-gateway.service",
+      "motiris-gateway.service",
+      "motiris-weixin-bridge.service",
+      "dbus.service",
+      "pulseaudio.service"
+    ],
+    "active_timers": ["launchpadlib-cache-clean.timer"],
+    "note": "User instance + linger=yes means timers run without an active login session."
+  },
+  "writable_dirs": {
+    "home": { "path": "/home/guolvlin", "writable": true },
+    "hermes": { "path": "/home/guolvlin/.hermes", "writable": true },
+    "agent_root": { "path": "/home/guolvlin/Agent", "writable": true }
+  },
+  "name_conflicts": {
+    "checked_paths": [
+      "/home/guolvlin/ai-news-agent",
+      "/home/guolvlin/work-report-agent",
+      "/home/guolvlin/algorithm-weekly-report-agent",
+      "/home/guolvlin/agents",
+      "/opt/agents",
+      "/srv/agents"
+    ],
+    "existing_conflicts": [],
+    "systemd_unit_conflicts": [],
+    "note": "No filesystem paths or user units conflict with proposed agent names."
+  },
+  "network_readonly_checks": {
+    "note": "Read-only HEAD/GET probes; no Feishu messages sent; no secret values read.",
+    "endpoints": [
+      { "url": "https://api.github.com", "dns": "ok", "http": 200, "reachable": true },
+      { "url": "https://raw.githubusercontent.com", "dns": "ok", "http": 301, "reachable": true },
+      { "url": "https://github.com", "dns": "ok", "http": 0, "reachable": false, "detail": "TCP connect timeout after 3s" },
+      { "url": "https://rsshub.app", "dns": "fail", "http": 0, "reachable": false },
+      { "url": "https://hnrss.org/frontpage", "dns": "fail", "http": 0, "reachable": false },
+      { "url": "https://feeds.arstechnica.com/arstechnica/index", "dns": "fail", "http": 0, "reachable": false },
+      { "url": "https://www.ruanyifeng.com/blog/atom.xml", "dns": "fail", "http": 0, "reachable": false },
+      { "url": "https://simonwillison.net/atom/everything/", "dns": "fail", "http": 0, "reachable": false }
+    ],
+    "conclusion": "Only GitHub (api/raw) is reachable. Public RSS hosts do not resolve from 225; AI-news RSS ingestion is blocked pending egress/DNS allowlist."
+  },
+  "secrets_required_names_only": [
+    "MINIMAX_API_KEY",
+    "FEISHU_APP_ID",
+    "FEISHU_APP_SECRET",
+    "FEISHU_CHAT_ID"
+  ],
+  "nfs_inventory_summary": {
+    "ai_news": {
+      "source_dir": "/Users/guolvlin/Agent/ai-news-agent",
+      "source_files_hashed": 53,
+      "state_mtime": "2026-12-08T03:22:36Z",
+      "status_mtime": "2026-08-28T03:34:49Z"
+    },
+    "personal_weekly": {
+      "source_dir": "/Users/guolvlin/Agent/work-report-agent",
+      "notes_folders": {
+        "周重点工作": { "files": 22, "latest_mtime": "2026-09-20T04:17:54Z" },
+        "product review": { "files": 25, "latest_mtime": "2026-09-16T08:16:36Z" },
+        "项目": { "files": 174, "latest_mtime": "2026-09-22T06:31:32Z" }
+      },
+      "notes_stale_relative_to_2026_12_10": true,
+      "work_dirs_latest_mtime": {
+        "/Users/guolvlin/agent": "2026-12-08T08:05:42Z",
+        "/Users/guolvlin/项目": "2026-12-10T08:14:50Z",
+        "/Users/guolvlin/repo": "2026-12-09T07:49:14Z"
+      },
+      "report_dir_latest": "guolv-weekly-report-2026-12-04.md"
+    },
+    "team_weekly": {
+      "source_dir": "/Users/guolvlin/Agent/algorithm-weekly-report-agent",
+      "report_root": "/Users/guolvlin/mo-algorithm/weekly-report",
+      "member_count": 5,
+      "members_latest_mtime": {
+        "guolvlin": "2026-08-28T10:04:03Z",
+        "wangyaqi": "2026-08-31T06:41:22Z",
+        "zhengzhiyue": "2026-08-31T06:41:22Z",
+        "zhouletian": "2026-08-31T06:41:22Z",
+        "chenyuwei": "2026-08-19T16:10:05Z"
+      },
+      "legacy_tree_current_for_2026_12_10": false
+    }
+  },
+  "privacy": "Metadata only. No note or report bodies, no credential values read or emitted."
+}

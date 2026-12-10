@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "updated": "2026-06-21T10:49:00+08:00",
+  "description": "Optional empty work-context whitelist; populate locally on 225 if needed",
+  "wiki_root": "./data/wiki/projects",
+  "active_threshold_days": 7,
+  "warm_threshold_days": 15,
+  "projects": []
+}

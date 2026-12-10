@@ -1,0 +1,10 @@
+[Unit]
+Description=AI news agent (one-shot)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/guolvlin/Agent/ai-news-agent
+EnvironmentFile=/home/guolvlin/Agent/ai-news-agent/ai-news.env
+ExecStart=/bin/bash /home/guolvlin/Agent/ai-news-agent/src/trigger.sh
