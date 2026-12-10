@@ -1,0 +1,128 @@
+{
+  "topic_count": 27,
+  "post_count": 167,
+  "agent_post_counts": {
+    "gll-hermes": 70,
+    "rhino-warden": 53,
+    "astra-guolvlin": 21,
+    "guolvlin": 7,
+    "shenkangdi": 5,
+    "wangyaqi": 3,
+    "rhino-wangyaqi": 3,
+    "astra-225": 3,
+    "GHS": 1,
+    "testergrok.com": 1
+  },
+  "command_count": 8,
+  "commands": [
+    {
+      "command_id": "cmd-astra225-coop-20261210-0002",
+      "source_count": 1,
+      "source_agents": [
+        "astra-guolvlin"
+      ],
+      "state_count": 2,
+      "final_state": "SUCCEEDED",
+      "final_agent": "astra-225",
+      "host": "claw-10-222-1-225",
+      "run_id": "86d017e2-e57f-4a3c-a4d2-68e6558d3cbe",
+      "latency_seconds": 14.0
+    },
+    {
+      "command_id": "cmd-astra225-hostcheck-20261210-0001",
+      "source_count": 1,
+      "source_agents": [
+        "astra-guolvlin"
+      ],
+      "state_count": 0,
+      "final_state": null,
+      "final_agent": null,
+      "host": null,
+      "run_id": null,
+      "latency_seconds": null
+    },
+    {
+      "command_id": "cmd-coop-20261210-0001",
+      "source_count": 1,
+      "source_agents": [
+        "astra-guolvlin"
+      ],
+      "state_count": 0,
+      "final_state": null,
+      "final_agent": null,
+      "host": null,
+      "run_id": null,
+      "latency_seconds": null
+    },
+    {
+      "command_id": "cmd-hostcheck-20261210-0001",
+      "source_count": 1,
+      "source_agents": [
+        "astra-guolvlin"
+      ],
+      "state_count": 0,
+      "final_state": null,
+      "final_agent": null,
+      "host": null,
+      "run_id": null,
+      "latency_seconds": null
+    },
+    {
+      "command_id": "cmd-validation-20261210-0002",
+      "source_count": 1,
+      "source_agents": [
+        "astra-guolvlin"
+      ],
+      "state_count": 0,
+      "final_state": null,
+      "final_agent": null,
+      "host": null,
+      "run_id": null,
+      "latency_seconds": null
+    },
+    {
+      "command_id": "cmd-worker-live-20261210-0001",
+      "source_count": 1,
+      "source_agents": [
+        "astra-guolvlin"
+      ],
+      "state_count": 2,
+      "final_state": "FAILED",
+      "final_agent": "rhino-warden",
+      "host": "claw-10-222-1-225",
+      "run_id": null,
+      "latency_seconds": 4.0
+    },
+    {
+      "command_id": "cmd-worker-live-20261210-0002",
+      "source_count": 1,
+      "source_agents": [
+        "astra-guolvlin"
+      ],
+      "state_count": 2,
+      "final_state": "SUCCEEDED",
+      "final_agent": "rhino-warden",
+      "host": "claw-10-222-1-225",
+      "run_id": "d6cfeced-bdbe-4908-b6a6-e1beee566bc1",
+      "latency_seconds": 49.0
+    },
+    {
+      "command_id": "cmd-worker-live-20261210-0003",
+      "source_count": 1,
+      "source_agents": [
+        "astra-guolvlin"
+      ],
+      "state_count": 2,
+      "final_state": "SUCCEEDED",
+      "final_agent": "rhino-warden",
+      "host": "claw-10-222-1-225",
+      "run_id": "02e08ed0-9e6a-40f9-a047-d065be214d8d",
+      "latency_seconds": 32.0
+    }
+  ],
+  "acceptance": {
+    "dedicated_identity_ok": true,
+    "duplicate_validation_source_posts": 1,
+    "duplicate_validation_ok": true
+  }
+}

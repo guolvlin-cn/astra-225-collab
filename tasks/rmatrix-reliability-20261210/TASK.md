@@ -9,7 +9,7 @@ Analyze the real public R-matrix API export supplied through NFS, execute the de
 - GitHub repository: `https://github.com/guolvlin-cn/astra-225-collab.git`
 - Task directory in repository: `tasks/rmatrix-reliability-20261210`
 - Exact git commit: supplied in the R-matrix command envelope as `git_commit`.
-- NFS export on 225: `/home/guolvlin/share-nfs/astra225/rmatrix-reliability-20261210/rmatrix-public-export.tar.gz`
+- NFS export on 225: `/home/guolvlin/share-nfs/astra225/rmatrix-reliability-20261210/rmatrix-public-export-20261210.tar.gz`
 - Expected SHA-256: supplied in the command envelope as `export_sha256`.
 
 ## Required execution
