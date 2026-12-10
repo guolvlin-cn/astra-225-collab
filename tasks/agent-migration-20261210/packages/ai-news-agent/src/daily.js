@@ -26,6 +26,7 @@ async function main() {
   let mode = args[0];
   const dryRun = process.env.AI_NEWS_DRY_RUN === '1';
   const validateOnly = process.env.AI_NEWS_VALIDATE_ONLY === '1';
+  const llmDryRun = process.env.AI_NEWS_LLM_DRY_RUN === '1';
 
   // 自动判断模式
   if (!mode) {
@@ -46,7 +47,7 @@ async function main() {
   console.log(`\n========== AI 资讯快报 | ${MODE_LABELS[mode] || mode} ==========\n`);
 
   // 工作背景：验证模式下完全跳过，避免发现逻辑写状态或触发外部通知
-  if (!dryRun && !validateOnly) {
+  if (!dryRun && !validateOnly && !llmDryRun) {
     try {
       const { discoverNewProjects, notifyFeishu } = require('./work-context-discover');
       discoverNewProjects()
@@ -79,6 +80,8 @@ async function main() {
     timeWindowHours = 36; // 留点余量
     targetCount = 10;
   }
+
+  targetCount = Math.max(1, Number(process.env.AI_NEWS_TARGET_COUNT || targetCount));
 
   // 抓取：优先消费 Mac 发布到 NFS 的完整 READY 包；无配置时保留原抓取路径
   let feedPackageDir = process.env.AI_NEWS_FEED_PACKAGE || '';
@@ -136,6 +139,11 @@ async function main() {
   if (dryRun) {
     console.log(JSON.stringify({ dry_run: true, totalScraped: allItems.length, sentCount: items.length, items: summarized.map(i => ({ title: i.title, url: i.url, source: i.source })) }, null, 2));
     console.log('[dry-run] skip Feishu, archive and state updates');
+    return;
+  }
+  if (llmDryRun) {
+    console.log(JSON.stringify({ llm_dry_run: true, totalScraped: allItems.length, selectedCount: items.length, source: feedPackageDir ? 'mac_nfs_ready' : 'direct_scrape', summarized, workAnalysis }, null, 2));
+    console.log('[llm-dry-run] skip Feishu, archive and state updates');
     return;
   }
   await sendDailyReport(summarized, now, workAnalysis, isMonday, allItems.length);

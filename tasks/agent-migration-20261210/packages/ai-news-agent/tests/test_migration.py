@@ -31,8 +31,10 @@ subprocess.run(['node', '-e', config_test], cwd=ROOT, env=env, check=True, captu
 daily = (ROOT / 'src' / 'daily.js').read_text()
 assert 'AI_NEWS_DRY_RUN' in daily and 'skip Feishu, archive and state updates' in daily
 assert 'AI_NEWS_VALIDATE_ONLY' in daily and 'AI_NEWS_FEED_ROOT' in daily
-assert 'if (!dryRun && !validateOnly) {' in daily
+assert 'AI_NEWS_LLM_DRY_RUN' in daily and 'AI_NEWS_TARGET_COUNT' in daily
+assert 'if (!dryRun && !validateOnly && !llmDryRun) {' in daily
 assert 'missing_sources' in daily and 'degraded' in daily
 assert (ROOT / 'systemd' / 'ai-news-agent.timer').exists()
 subprocess.run(['node', str(ROOT / 'tests' / 'test_feed_package.js')], check=True)
+subprocess.run(['node', str(ROOT / 'tests' / 'test_astra_backend.js')], check=True)
 print(f'MIGRATION_STATIC_TEST_OK files={len(text_files)}')

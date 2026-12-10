@@ -1,5 +1,5 @@
-// ai.js - AI 摘要 + 分析（调用 MiniMax API）
-// 2026-06-01: 改用 minimax-m3 skill（统一 llm/thinking/cache/日期注入/重试）
+// ai.js - AI 摘要 + 分析（通过 Astra CLI 使用 225 当前模型）
+// 2026-12-10: 改用 Astra chat --permission-mode deny；无工具调用、无需 MiniMax 密钥
 const fs = require('fs');
 const path = require('path');
 const { MINIMAX, USER_CONTEXT } = require('./config');
@@ -9,7 +9,7 @@ const { MINIMAX, USER_CONTEXT } = require('./config');
 const MAX_BYTES_PER_ITEM = 1500;      // 单条 news summary 上限（防单条 5KB+ 极端情况）
 const MAX_TOTAL_ITEM_BYTES = 48 * 1024;  // 15 条 news 总长上限 48KB
 const WARN_ITEM_TOTAL_BYTES = 32 * 1024;  // 超 32KB 时主动 WARN（占 1M 上下文约 2%）
-const { llm: skillLlm } = require('../vendor/minimax-m3/client.js');
+const { llm: skillLlm } = require('../vendor/astra-llm/client.js');
 
 // 兼容旧签名 llm(messages, maxTokens, retries)
 async function llm(messages, maxTokens = 32000, retries = 3) {
