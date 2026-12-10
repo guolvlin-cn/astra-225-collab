@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from astra_backend import chat
-from generate_personal_weekly import is_smoke_post
+from generate_personal_weekly import is_smoke_post, is_smoke_record
 
 
 class AstraBackendTests(unittest.TestCase):
@@ -54,6 +54,11 @@ print(json.dumps({'success': True, 'final_state': 'completed', 'text': 'ok', 'to
         self.assertTrue(is_smoke_post('[tester] anything'))
         self.assertTrue(is_smoke_post('please smoke do-not-keep this'))
         self.assertFalse(is_smoke_post('substantive project progress'))
+
+    def test_title_smoke_record(self):
+        self.assertTrue(is_smoke_record({'title': '[tester] smoke do-not-keep', 'body': 'real task body'}))
+        self.assertTrue(is_smoke_record({'title': 'real task', 'body': '[tester]'}))
+        self.assertFalse(is_smoke_record({'title': 'real task', 'body': 'substantive project progress'}))
 
 
 if __name__ == '__main__':

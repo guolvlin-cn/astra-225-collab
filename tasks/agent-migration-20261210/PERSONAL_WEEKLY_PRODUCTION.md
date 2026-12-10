@@ -6,7 +6,7 @@
 
 The 225 Astra CLI is the LLM backend. It uses the current configured model without `--model`, runs with `--permission-mode deny`, and requires a completed JSON result with zero tool calls. MiniMax is not required.
 
-`generate_personal_weekly.py` first runs the existing fail-closed package validator, filters `[tester]` / `smoke do-not-keep` posts, submits only current evidence to Astra, and checks the generated report for sensitive tokens/AMQP URLs before writing it privately.
+`generate_personal_weekly.py` first runs the existing fail-closed package validator, filters both `title` and `body` for `[tester]` / `smoke do-not-keep` markers, submits only current evidence to Astra, and checks the generated report for sensitive tokens/AMQP URLs before writing it privately.
 
 ## Required publisher fixes
 

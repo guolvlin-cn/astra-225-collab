@@ -17,6 +17,10 @@ def is_smoke_post(body):
     return '[tester]' in text or 'smoke do-not-keep' in text
 
 
+def is_smoke_record(record):
+    return is_smoke_post(f"{record.get('title', '')}\n{record.get('body', '')}")
+
+
 def read_jsonl(path):
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
@@ -68,7 +72,7 @@ def main():
     sources = {item['id']: package / item['path'] for item in manifest['sources']}
     memoria = read_jsonl(sources['memoria'])
     all_rmatrix = read_jsonl(sources['rmatrix'])
-    rmatrix = [item for item in all_rmatrix if not is_smoke_post(item.get('body'))]
+    rmatrix = [item for item in all_rmatrix if not is_smoke_record(item)]
     github = json.loads(sources['github'].read_text())
     notes = json.loads(sources['notes'].read_text())
     excluded = len(all_rmatrix) - len(rmatrix)
