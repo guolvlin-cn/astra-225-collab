@@ -1,0 +1,8 @@
+node_modules/
+ai-news.env
+.env
+state.json
+status.json
+archive/
+trigger.log
+*.partial-*

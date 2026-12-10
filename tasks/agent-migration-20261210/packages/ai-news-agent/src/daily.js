@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { PATHS } = require('./config');
 const { scrape } = require('./scrape');
+const { loadFeedPackage, resolveFeedPackage } = require('./feed-package');
 const { summarizeItems, generateWorkAnalysis } = require('./ai');
 const { sendDailyReport, sendWeeklySummary } = require('./feishu');
 const { checkReportsNeeded, markDailySent, markWeeklySent, getThisWeekDailies, formatDate, getWeekKey } = require('./state');
@@ -24,6 +25,7 @@ async function main() {
   const args = process.argv.slice(2);
   let mode = args[0];
   const dryRun = process.env.AI_NEWS_DRY_RUN === '1';
+  const validateOnly = process.env.AI_NEWS_VALIDATE_ONLY === '1';
 
   // 自动判断模式
   if (!mode) {
@@ -43,18 +45,20 @@ async function main() {
 
   console.log(`\n========== AI 资讯快报 | ${MODE_LABELS[mode] || mode} ==========\n`);
 
-  // 工作背景：自发现新项目候选（fire-and-forget，不阻塞日报）
-  try {
-    const { discoverNewProjects, notifyFeishu } = require('./work-context-discover');
-    discoverNewProjects()
-      .then(({ new: candidates }) => {
-        if (!dryRun && candidates && candidates.length > 0) {
-          return notifyFeishu(candidates);
-        }
-      })
-      .catch(e => console.error('[main] discover failed:', e.message));
-  } catch (e) {
-    console.error('[main] discover import failed:', e.message);
+  // 工作背景：验证模式下完全跳过，避免发现逻辑写状态或触发外部通知
+  if (!dryRun && !validateOnly) {
+    try {
+      const { discoverNewProjects, notifyFeishu } = require('./work-context-discover');
+      discoverNewProjects()
+        .then(({ new: candidates }) => {
+          if (candidates && candidates.length > 0) {
+            return notifyFeishu(candidates);
+          }
+        })
+        .catch(e => console.error('[main] discover failed:', e.message));
+    } catch (e) {
+      console.error('[main] discover import failed:', e.message);
+    }
   }
 
   // 状态检查
@@ -76,14 +80,44 @@ async function main() {
     targetCount = 10;
   }
 
-  // 抓取
-  console.log(`[scrape] 开始抓取...`);
-  const allItems = await scrape(timeWindowHours);
+  // 抓取：优先消费 Mac 发布到 NFS 的完整 READY 包；无配置时保留原抓取路径
+  let feedPackageDir = process.env.AI_NEWS_FEED_PACKAGE || '';
+  let latest = null;
+  if (!feedPackageDir && process.env.AI_NEWS_FEED_ROOT) {
+    const resolved = resolveFeedPackage(process.env.AI_NEWS_FEED_ROOT);
+    feedPackageDir = resolved.packageDir;
+    latest = resolved.latest;
+  }
+  let allItems;
+  let feedMeta = null;
+  if (feedPackageDir) {
+    const feed = loadFeedPackage(feedPackageDir, { maxAgeHours: Number(process.env.AI_NEWS_FEED_MAX_AGE_HOURS || 4) });
+    feedMeta = feed.manifest;
+    if (latest && latest.manifest_sha256 !== feed.ready.manifest_sha256) {
+      throw new Error('LATEST_HASH_MISMATCH: latest.json and READY disagree');
+    }
+    allItems = feed.items;
+    if (timeWindowHours) {
+      const cutoff = Date.now() - timeWindowHours * 3600000;
+      allItems = allItems.filter(item => new Date(item.publishedAt).getTime() >= cutoff);
+    }
+    console.log(`[feed-package] revision=${feed.manifest.revision} items=${allItems.length} age_hours=${feed.ageHours.toFixed(2)}`);
+  } else {
+    console.log(`[scrape] 开始抓取...`);
+    allItems = await scrape(timeWindowHours);
+  }
   const items = allItems.slice(0, targetCount);
 
   if (items.length === 0) {
+    if (feedPackageDir || validateOnly) throw new Error('EMPTY_FEED: no usable items');
     console.log('[main] 没有抓取到任何内容，退出');
     process.exit(0);
+  }
+
+  if (validateOnly) {
+    console.log(JSON.stringify({ validate_only: true, totalScraped: allItems.length, selectedCount: items.length, source: feedPackageDir ? 'mac_nfs_ready' : 'direct_scrape', degraded: feedMeta ? feedMeta.degraded === true : false, missing_sources: feedMeta ? (feedMeta.missing_sources || []) : [] }, null, 2));
+    console.log('[validate-only] skip LLM, Feishu, archive and state updates');
+    return;
   }
 
   // 生成 AI 摘要（逐条）
