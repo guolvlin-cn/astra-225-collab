@@ -4,6 +4,20 @@ Date: 2026-12-10
 
 **Scope: validated staging packages and protocols only. Production cutover is not complete.** No production timer was enabled, no Mac schedule was disabled, and no external report delivery was approved or performed.
 
+## Follow-up: Astra backend and delivery policy (2026-12-10)
+
+This section supersedes earlier backend-unverified entries below; those entries remain as initial staging history.
+
+- The active LLM backend is the **current Astra model on 225**, invoked through `astra chat --permission-mode deny --json --stdin` without `--model` and with zero tool calls. MiniMax is not required.
+- `ASTRA_BACKEND_VALIDATION.md` records the real AI dry-run and the corrected personal generation. Final personal run: `2f255be0-fb05-431f-8a25-9f2a94b8ddaa`.
+- AI dry-run produced one summary and non-empty work analysis without Feishu, state or archive writes. Personal generation passed 16 tests and produced a 17,786-byte report with metadata `memoria=32`, `rmatrix=2`, `github=4`, `excluded_smoke_posts=39`, `notes_stale=true`, and SHA-256 `a7d42c7543ca2675c337f987aaa528224cc880180e9dcc8a8f5307b84dda87af`.
+- The earlier unfiltered personal report was rejected. The fix filters smoke markers in both title and body and is covered by `test_title_smoke_record`.
+- Personal weekly and AI news have **no human-review gate** after technical validation. Incomplete team summaries still require explicit approval.
+- Team collection remains pending per `TEAM_COLLECTION_PROPOSAL.md`; `channel_unconfigured` is distinct from a member failing to submit.
+- Personal production work is described in `PERSONAL_WEEKLY_PRODUCTION.md`: live Notes refresh/export and revisioned READY publication still need implementation before scheduling.
+- WeChat/iLink is active and supports outbound send, but the owner's recipient binding is not configured. See `CHANNEL_STATUS.md`; no smoke message has been sent and automatic delivery is not enabled.
+- Code changes are in `fa1b550495c8b9214a4e3ab679335a2cd5205ea3` and `901fe2810ca5d0369bae069a39be5c6c4b9813eb`. AI degraded sources, npm vulnerabilities and production timer/cutover remain open technical work, not human-review gates.
+
 ## Evidence by agent
 
 | Agent | Validated result | Evidence | Production boundary |
