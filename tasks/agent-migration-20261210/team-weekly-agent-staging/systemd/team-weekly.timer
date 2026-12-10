@@ -1,0 +1,16 @@
+# STAGING TEMPLATE — NOT installed and NOT enabled by this task.
+# Activation requires the deployment acceptance in TEAM_MIGRATION_RESULT.md.
+[Unit]
+Description=Weekly trigger for the team weekly collector (staging template)
+Documentation=file:///home/guolvlin/Agent/agents/team-weekly/app/README.md
+
+[Timer]
+# Friday 18:00 as specified in MIGRATION_PLAN_225.md §4.
+OnCalendar=Fri 18:00
+AccuracySec=1min
+Persistent=true
+RandomizedDelaySec=0
+Unit=team-weekly.service
+
+[Install]
+WantedBy=timers.target

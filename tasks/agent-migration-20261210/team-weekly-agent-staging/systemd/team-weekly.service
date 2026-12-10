@@ -1,0 +1,36 @@
+# STAGING TEMPLATE — DO NOT INSTALL OR ENABLE IN THIS TASK.
+# Copy to ~/.config/systemd/user/ only after the deployment acceptance in
+# TEAM_MIGRATION_RESULT.md has been signed off.  Placeholders use the layout
+# proposed in MIGRATION_PLAN_225.md §3 and are not created by this task.
+[Unit]
+Description=Team weekly report collector (staging template, explicit range only)
+Documentation=file:///home/guolvlin/Agent/agents/team-weekly/app/README.md
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/home/guolvlin/Agent/agents/team-weekly/app/team_weekly/cli.py
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/guolvlin/Agent/agents/team-weekly/app
+# Node is bundled by Hermes and is not on the default PATH; absolute paths are
+# used for the interpreter below so the unit never depends on PATH lookup.
+Environment=PATH=/home/guolvlin/.hermes/node/bin:/usr/local/bin:/usr/bin:/bin
+# Protected environment file, mode 600, provisioned by the operator.
+# No credential value belongs in this unit or in any repository file.
+EnvironmentFile=-%h/.config/team-weekly/team-weekly.conf
+
+# The collector never infers "last week": the explicit range must come from the
+# protected env file (TEAM_WEEKLY_SINCE / TEAM_WEEKLY_UNTIL).
+ExecStartPre=/usr/bin/test -n "${TEAM_WEEKLY_SINCE}"
+ExecStartPre=/usr/bin/test -n "${TEAM_WEEKLY_UNTIL}"
+ExecStart=/usr/bin/python3 /home/guolvlin/Agent/agents/team-weekly/app/team_weekly/cli.py collect --members /home/guolvlin/Agent/agents/team-weekly/inbox/members.json --requests /home/guolvlin/Agent/agents/team-weekly/inbox/requests.json --replies /home/guolvlin/Agent/agents/team-weekly/inbox/replies.jsonl --since ${TEAM_WEEKLY_SINCE} --until ${TEAM_WEEKLY_UNTIL} --out-dir /home/guolvlin/Agent/agents/team-weekly/reports --legacy-root /home/guolvlin/share-nfs/astra225/agent-migration-20261210/legacy
+Restart=on-failure
+RestartSec=30
+TimeoutStartSec=300
+Nice=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=team-weekly
+
+[Install]
+WantedBy=default.target
